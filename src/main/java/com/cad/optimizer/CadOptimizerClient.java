@@ -10,8 +10,9 @@ public final class CadOptimizerClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        CadConfig.load();
         FpsHud.register();
         CadDiagnostics.register();
-        LOGGER.info("Cad Optimizer initialized. FPS counter and basic diagnostics registered.");
+        LOGGER.info("Cad Optimizer initialized.");
     }
 }
