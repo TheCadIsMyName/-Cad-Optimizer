@@ -8,11 +8,17 @@
   "contact": {"sources": "https://github.com/TheCadIsMyName/-Cad-Optimizer"},
   "license": "MIT",
   "environment": "client",
-  "entrypoints": {"client": ["com.cad.optimizer.CadOptimizerClient"]},
+  "entrypoints": {
+    "client": ["com.cad.optimizer.CadOptimizerClient"],
+    "modmenu": ["com.cad.optimizer.CadModMenu"]
+  },
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "26.4",
     "java": ">=25",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
   }
 }
