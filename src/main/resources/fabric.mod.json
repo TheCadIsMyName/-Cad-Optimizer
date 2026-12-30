@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "cad_optimizer",
+  "version": "${version}",
+  "name": "Cad Optimizer",
+  "description": "A modular Minecraft optimization mod focused on performance while preserving visual quality.",
+  "authors": ["TheCadIsMyName"],
+  "contact": {"sources": "https://github.com/TheCadIsMyName/-Cad-Optimizer"},
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {"client": ["com.cad.optimizer.CadOptimizerClient"]},
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
