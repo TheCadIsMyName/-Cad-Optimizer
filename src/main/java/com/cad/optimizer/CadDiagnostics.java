@@ -1,7 +1,8 @@
 package com.cad.optimizer;
 
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandSource;
 import net.minecraft.network.chat.Component;
 
 public final class CadDiagnostics {
@@ -10,8 +11,8 @@ public final class CadDiagnostics {
 
     public static void register() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
-                dispatcher.register(ClientCommandManager.literal("cad")
-                        .then(ClientCommandManager.literal("diag")
+                dispatcher.register(LiteralArgumentBuilder.<ClientCommandSource>literal("cad")
+                        .then(LiteralArgumentBuilder.<ClientCommandSource>literal("diag")
                                 .executes(context -> {
                                     Runtime runtime = Runtime.getRuntime();
                                     long used = runtime.totalMemory() - runtime.freeMemory();
