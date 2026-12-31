@@ -1,7 +1,6 @@
 package com.cad.optimizer;
 
 import net.fabricmc.loader.api.FabricLoader;
-
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
@@ -11,61 +10,36 @@ import java.util.Properties;
 
 public final class CadConfig {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("cad-optimizer.properties");
-
-    public static boolean showFps = true;
-    public static boolean showMovement = true;
-    public static boolean showCoordinates = false;
+    public static boolean showFps = true, showMovement = true, showCoordinates = false;
     public static int backgroundOpacity = 25;
-
-    private CadConfig() {
-    }
-
+    public static int fpsX = 4, fpsY = 4, fpsScale = 100;
+    public static int movementX = 4, movementY = 27, movementScale = 100;
+    public static int coordinatesX = 4, coordinatesY = 46, coordinatesScale = 100;
+    private CadConfig() {}
     public static void load() {
-        if (!Files.exists(FILE)) {
-            save();
-            return;
-        }
-        Properties properties = new Properties();
+        if (!Files.exists(FILE)) { save(); return; }
+        Properties p = new Properties();
         try (Reader reader = Files.newBufferedReader(FILE)) {
-            properties.load(reader);
-            showFps = Boolean.parseBoolean(properties.getProperty("showFps", "true"));
-            showMovement = Boolean.parseBoolean(properties.getProperty("showMovement", "true"));
-            showCoordinates = Boolean.parseBoolean(properties.getProperty("showCoordinates", "false"));
-            backgroundOpacity = clamp(parseInt(properties.getProperty("backgroundOpacity"), 25), 0, 100);
-        } catch (IOException exception) {
-            CadOptimizerClient.LOGGER.error("Could not load Cad Optimizer settings", exception);
-        }
+            p.load(reader);
+            showFps = Boolean.parseBoolean(p.getProperty("showFps", "true"));
+            showMovement = Boolean.parseBoolean(p.getProperty("showMovement", "true"));
+            showCoordinates = Boolean.parseBoolean(p.getProperty("showCoordinates", "false"));
+            backgroundOpacity = clamp(parseInt(p.getProperty("backgroundOpacity"), 25), 0, 100);
+            fpsX = clamp(parseInt(p.getProperty("fpsX"), 4), 0, 1000); fpsY = clamp(parseInt(p.getProperty("fpsY"), 4), 0, 1000); fpsScale = clamp(parseInt(p.getProperty("fpsScale"), 100), 50, 200);
+            movementX = clamp(parseInt(p.getProperty("movementX"), 4), 0, 1000); movementY = clamp(parseInt(p.getProperty("movementY"), 27), 0, 1000); movementScale = clamp(parseInt(p.getProperty("movementScale"), 100), 50, 200);
+            coordinatesX = clamp(parseInt(p.getProperty("coordinatesX"), 4), 0, 1000); coordinatesY = clamp(parseInt(p.getProperty("coordinatesY"), 46), 0, 1000); coordinatesScale = clamp(parseInt(p.getProperty("coordinatesScale"), 100), 50, 200);
+        } catch (IOException e) { CadOptimizerClient.LOGGER.error("Could not load Cad Optimizer settings", e); }
     }
-
     public static void save() {
-        Properties properties = new Properties();
-        properties.setProperty("showFps", Boolean.toString(showFps));
-        properties.setProperty("showMovement", Boolean.toString(showMovement));
-        properties.setProperty("showCoordinates", Boolean.toString(showCoordinates));
-        properties.setProperty("backgroundOpacity", Integer.toString(backgroundOpacity));
-        try {
-            Files.createDirectories(FILE.getParent());
-            try (Writer writer = Files.newBufferedWriter(FILE)) {
-                properties.store(writer, "Cad Optimizer settings");
-            }
-        } catch (IOException exception) {
-            CadOptimizerClient.LOGGER.error("Could not save Cad Optimizer settings", exception);
-        }
+        Properties p = new Properties();
+        p.setProperty("showFps", Boolean.toString(showFps)); p.setProperty("showMovement", Boolean.toString(showMovement)); p.setProperty("showCoordinates", Boolean.toString(showCoordinates)); p.setProperty("backgroundOpacity", Integer.toString(backgroundOpacity));
+        p.setProperty("fpsX", Integer.toString(fpsX)); p.setProperty("fpsY", Integer.toString(fpsY)); p.setProperty("fpsScale", Integer.toString(fpsScale));
+        p.setProperty("movementX", Integer.toString(movementX)); p.setProperty("movementY", Integer.toString(movementY)); p.setProperty("movementScale", Integer.toString(movementScale));
+        p.setProperty("coordinatesX", Integer.toString(coordinatesX)); p.setProperty("coordinatesY", Integer.toString(coordinatesY)); p.setProperty("coordinatesScale", Integer.toString(coordinatesScale));
+        try { Files.createDirectories(FILE.getParent()); try (Writer w = Files.newBufferedWriter(FILE)) { p.store(w, "Cad Optimizer settings"); } }
+        catch (IOException e) { CadOptimizerClient.LOGGER.error("Could not save Cad Optimizer settings", e); }
     }
-
-    public static int backgroundColor() {
-        return (backgroundOpacity * 255 / 100) << 24;
-    }
-
-    private static int parseInt(String value, int fallback) {
-        try {
-            return Integer.parseInt(value);
-        } catch (NumberFormatException ignored) {
-            return fallback;
-        }
-    }
-
-    private static int clamp(int value, int min, int max) {
-        return Math.max(min, Math.min(max, value));
-    }
+    public static int backgroundColor() { return (backgroundOpacity * 255 / 100) << 24; }
+    private static int parseInt(String s, int fallback) { try { return Integer.parseInt(s); } catch (NumberFormatException e) { return fallback; } }
+    private static int clamp(int v, int min, int max) { return Math.max(min, Math.min(max, v)); }
 }
