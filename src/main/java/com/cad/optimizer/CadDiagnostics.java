@@ -27,7 +27,23 @@ public final class CadDiagnostics {
                                     source.sendFeedback(Component.literal("§eHeap limit: §f" + toMiB(maximum) + " MiB"));
                                     source.sendFeedback(Component.literal("§7CPU/GPU bottleneck and lag cause: not measured yet"));
                                     return 1;
-                                }))));
+                                }))
+                        .then(ClientCommands.literal("bench")
+                                .then(ClientCommands.literal("start")
+                                        .executes(context -> {
+                                            context.getSource().sendFeedback(CadBenchmark.start());
+                                            return 1;
+                                        }))
+                                .then(ClientCommands.literal("stop")
+                                        .executes(context -> {
+                                            context.getSource().sendFeedback(CadBenchmark.stop());
+                                            return 1;
+                                        }))
+                                .then(ClientCommands.literal("status")
+                                        .executes(context -> {
+                                            context.getSource().sendFeedback(CadBenchmark.status());
+                                            return 1;
+                                        })))));
     }
 
     private static long toMiB(long bytes) {
