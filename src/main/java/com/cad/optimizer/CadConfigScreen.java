@@ -30,6 +30,10 @@ public final class CadConfigScreen extends Screen {
                 v -> CadConfig.showMovement = v);
         addToggle("Координаты", CadConfig.showCoordinates, left, top + row, buttonWidth,
                 v -> CadConfig.showCoordinates = v);
+        addToggle("PvP режим", CadConfig.pvpMode, left, top + row * 5, buttonWidth,
+                v -> CadConfig.pvpMode = v);
+        addToggle("Повышенная яркость", CadConfig.brighterWorld, right, top + row * 5, buttonWidth,
+                v -> CadConfig.brighterWorld = v);
         addButton(opacityLabel(), right, top + row, buttonWidth, b -> {
             CadConfig.backgroundOpacity = CadConfig.backgroundOpacity >= 75
                     ? 0 : CadConfig.backgroundOpacity + 25;
@@ -85,6 +89,8 @@ public final class CadConfigScreen extends Screen {
         return switch (name) {
             case "FPS" -> CadConfig.showFps;
             case "Бег / плавание" -> CadConfig.showMovement;
+            case "PvP режим" -> CadConfig.pvpMode;
+            case "Повышенная яркость" -> CadConfig.brighterWorld;
             default -> CadConfig.showCoordinates;
         };
     }
