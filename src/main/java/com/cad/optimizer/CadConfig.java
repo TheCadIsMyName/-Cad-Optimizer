@@ -11,6 +11,8 @@ import java.util.Properties;
 public final class CadConfig {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("cad-optimizer.properties");
     public static boolean showFps = true, showMovement = true, showCoordinates = false;
+    public static boolean pvpMode = false;
+    public static boolean brighterWorld = true;
     public static int backgroundOpacity = 25;
     public static int fpsX = 4, fpsY = 4, fpsScale = 100;
     public static int movementX = 4, movementY = 27, movementScale = 100;
@@ -24,6 +26,8 @@ public final class CadConfig {
             showFps = Boolean.parseBoolean(p.getProperty("showFps", "true"));
             showMovement = Boolean.parseBoolean(p.getProperty("showMovement", "true"));
             showCoordinates = Boolean.parseBoolean(p.getProperty("showCoordinates", "false"));
+            pvpMode = Boolean.parseBoolean(p.getProperty("pvpMode", "false"));
+            brighterWorld = Boolean.parseBoolean(p.getProperty("brighterWorld", "true"));
             backgroundOpacity = clamp(parseInt(p.getProperty("backgroundOpacity"), 25), 0, 100);
             fpsX = clamp(parseInt(p.getProperty("fpsX"), 4), 0, 1000); fpsY = clamp(parseInt(p.getProperty("fpsY"), 4), 0, 1000); fpsScale = clamp(parseInt(p.getProperty("fpsScale"), 100), 50, 200);
             movementX = clamp(parseInt(p.getProperty("movementX"), 4), 0, 1000); movementY = clamp(parseInt(p.getProperty("movementY"), 27), 0, 1000); movementScale = clamp(parseInt(p.getProperty("movementScale"), 100), 50, 200);
@@ -32,7 +36,9 @@ public final class CadConfig {
     }
     public static void save() {
         Properties p = new Properties();
-        p.setProperty("showFps", Boolean.toString(showFps)); p.setProperty("showMovement", Boolean.toString(showMovement)); p.setProperty("showCoordinates", Boolean.toString(showCoordinates)); p.setProperty("backgroundOpacity", Integer.toString(backgroundOpacity));
+        p.setProperty("showFps", Boolean.toString(showFps)); p.setProperty("showMovement", Boolean.toString(showMovement)); p.setProperty("showCoordinates", Boolean.toString(showCoordinates));
+        p.setProperty("pvpMode", Boolean.toString(pvpMode));
+        p.setProperty("brighterWorld", Boolean.toString(brighterWorld)); p.setProperty("backgroundOpacity", Integer.toString(backgroundOpacity));
         p.setProperty("fpsX", Integer.toString(fpsX)); p.setProperty("fpsY", Integer.toString(fpsY)); p.setProperty("fpsScale", Integer.toString(fpsScale));
         p.setProperty("movementX", Integer.toString(movementX)); p.setProperty("movementY", Integer.toString(movementY)); p.setProperty("movementScale", Integer.toString(movementScale));
         p.setProperty("coordinatesX", Integer.toString(coordinatesX)); p.setProperty("coordinatesY", Integer.toString(coordinatesY)); p.setProperty("coordinatesScale", Integer.toString(coordinatesScale));
