@@ -24,3 +24,5 @@ Requires Java 25. From this directory, run `gradle build` (or use the repository
 5. Self-diagnostics for exceptions, sampling delays and lost measurements.
 
 Cad Diagnosis is a measurement tool first. Findings must distinguish measured facts from hypotheses.
+
+Builds are checked automatically by the Cad Diagnosis GitHub Actions workflow.
