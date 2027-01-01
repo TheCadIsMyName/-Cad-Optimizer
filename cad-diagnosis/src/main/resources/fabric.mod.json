@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "cad_diagnosis",
+  "version": "${version}",
+  "name": "Cad Diagnosis",
+  "description": "Evidence-based performance diagnostics for Minecraft.",
+  "authors": ["TheCadIsMyName"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.cad.diagnosis.CadDiagnosisClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
