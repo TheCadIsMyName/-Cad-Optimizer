@@ -40,9 +40,9 @@ public final class CadConfigScreen extends Screen {
             b.setMessage(opacityLabel());
             CadConfig.save();
         });
-        addButton(scaleLabel("FPS", CadConfig.fpsScale), right, top + row * 4, buttonWidth, b -> {
-            CadConfig.fpsScale = nextScale(CadConfig.fpsScale);
-            b.setMessage(scaleLabel("FPS", CadConfig.fpsScale));
+        addButton(scaleLabel(selectedName(), selectedScale()), right, top + row * 4, buttonWidth, b -> {
+            setSelectedScale(nextScale(selectedScale()));
+            b.setMessage(scaleLabel(selectedName(), selectedScale()));
             CadConfig.save();
         });
 
@@ -90,6 +90,23 @@ public final class CadConfigScreen extends Screen {
         }
     }
 
+    private int selectedScale() {
+        return switch (CadConfig.selectedHudElement) {
+            case 1 -> CadConfig.movementScale;
+            case 2 -> CadConfig.coordinatesScale;
+            default -> CadConfig.fpsScale;
+        };
+    }
+
+    private void setSelectedScale(int value) {
+        int scale = Math.max(50, Math.min(200, value));
+        switch (CadConfig.selectedHudElement) {
+            case 1 -> CadConfig.movementScale = scale;
+            case 2 -> CadConfig.coordinatesScale = scale;
+            default -> CadConfig.fpsScale = scale;
+        }
+    }
+
     private String selectedName() {
         return switch (CadConfig.selectedHudElement) {
             case 1 -> "Бег / плавание";
@@ -134,6 +151,23 @@ public final class CadConfigScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         extractBackground(graphics);
         graphics.centeredText(font, title, width / 2, 8, 0xFFFFFFFF);
+
+        int previewY = Math.min(height - 52, 222);
+        graphics.fill(12, previewY, width - 12, previewY + 32, 0x66000000);
+        String preview = switch (CadConfig.selectedHudElement) {
+            case 1 -> "SPRINT / SWIM";
+            case 2 -> "XYZ: 120.5 / 64.0 / -32.5";
+            default -> "FPS: 60";
+        };
+        graphics.text(font, "Предпросмотр: " + preview, 20, previewY + 11, 0xFFFFFFFF);
+
+        java.util.List<String> detected = new java.util.ArrayList<>();
+        for (String id : java.util.List.of("sodium", "lithium", "ferritecore", "immediatelyfast")) {
+            if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(id)) detected.add(id);
+        }
+        String mods = detected.isEmpty() ? "не обнаружены" : String.join(", ", detected);
+        graphics.text(font, "Установлены: " + mods, 12, previewY + 37, 0xFFB8B8B8);
+        graphics.text(font, "Пока это только обнаружение модов.", 12, previewY + 49, 0xFFB8B8B8);
         super.extractRenderState(graphics);
     }
 
