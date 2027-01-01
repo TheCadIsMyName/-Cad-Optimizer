@@ -27,8 +27,8 @@ public final class CadPvp {
                 originalGamma = client.options.gamma().get();
                 changedGamma = true;
             }
-            if (client.options.gamma().get() < 1.0) {
-                client.options.gamma().set(1.0);
+            if (Math.abs(client.options.gamma().get() - CadConfig.brightnessPercent / 100.0) > 0.001) {
+                client.options.gamma().set(CadConfig.brightnessPercent / 100.0);
             }
         } else if (changedGamma && originalGamma != null) {
             client.options.gamma().set(originalGamma);
