@@ -11,6 +11,7 @@ public final class CadOptimizerClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         CadConfig.load();
+        CadPvp.register();
         FpsHud.register();
         CadDiagnostics.register();
         CadBenchmark.register();
