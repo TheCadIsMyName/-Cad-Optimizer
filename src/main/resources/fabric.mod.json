@@ -4,13 +4,21 @@
   "version": "${version}",
   "name": "Cad Optimizer",
   "description": "A modular Minecraft optimization mod focused on performance while preserving visual quality.",
-  "authors": ["TheCadIsMyName"],
-  "contact": {"sources": "https://github.com/TheCadIsMyName/-Cad-Optimizer"},
+  "authors": [
+    "TheCadIsMyName"
+  ],
+  "contact": {
+    "sources": "https://github.com/TheCadIsMyName/-Cad-Optimizer"
+  },
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
-    "client": ["com.cad.optimizer.CadOptimizerClient"],
-    "modmenu": ["com.cad.optimizer.CadModMenu"]
+    "client": [
+      "com.cad.optimizer.CadOptimizerClient"
+    ],
+    "modmenu": [
+      "com.cad.optimizer.CadModMenu"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.20.1",
@@ -20,5 +28,6 @@
   },
   "suggests": {
     "modmenu": "*"
-  }
+  },
+  "icon": "assets/cad_optimizer/icon.png"
 }
