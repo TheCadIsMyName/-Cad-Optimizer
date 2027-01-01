@@ -30,9 +30,8 @@ public final class CadConfigScreen extends Screen {
         addToggle("Яркость", CadConfig.brighterWorld, left, top + row * 2, buttonWidth, v -> CadConfig.brighterWorld = v);
 
         addRenderableWidget(new ValueSlider(left, top + row * 3, width - left * 2, 20,
-                "Яркость", CadConfig.brightnessPercent / 100.0, value -> {
+                "Яркость", CadConfig.brightnessPercent / 100.0, 100, "%", value -> {
             CadConfig.brightnessPercent = (int) Math.round(value * 100);
-            CadConfig.save();
         }));
 
         addButton(opacityLabel(), left, top + row * 4, buttonWidth, b -> {
@@ -61,13 +60,11 @@ public final class CadConfigScreen extends Screen {
         int[] pos = getSelectedPosition();
         int maxX = Math.max(1, width - 100);
         int maxY = Math.max(1, height - 30);
-        addRenderableWidget(new ValueSlider(x, y, (w - 8) / 2, 20, "X", pos[0] / (double) maxX, value -> {
+        addRenderableWidget(new ValueSlider(x, y, (w - 8) / 2, 20, "X", pos[0] / (double) maxX, maxX, " px", value -> {
             setSelectedPosition((int) Math.round(value * maxX), getSelectedPosition()[1]);
-            CadConfig.save();
         }));
-        addRenderableWidget(new ValueSlider(x + (w - 8) / 2 + 8, y, (w - 8) / 2, 20, "Y", pos[1] / (double) maxY, value -> {
+        addRenderableWidget(new ValueSlider(x + (w - 8) / 2 + 8, y, (w - 8) / 2, 20, "Y", pos[1] / (double) maxY, maxY, " px", value -> {
             setSelectedPosition(getSelectedPosition()[0], (int) Math.round(value * maxY));
-            CadConfig.save();
         }));
     }
 
@@ -140,25 +137,37 @@ public final class CadConfigScreen extends Screen {
     }
 
     @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        boolean handled = super.mouseReleased(mouseX, mouseY, button);
+        CadConfig.save();
+        return handled;
+    }
+
+    @Override
     public void onClose() {
+        CadConfig.save();
         minecraft.gui.setScreen(parent);
     }
 
     private static final class ValueSlider extends AbstractSliderButton {
         private final String label;
         private final java.util.function.DoubleConsumer consumer;
+        private final int displayMax;
+        private final String suffix;
 
         private ValueSlider(int x, int y, int width, int height, String label, double value,
-                            java.util.function.DoubleConsumer consumer) {
+                            int displayMax, String suffix, java.util.function.DoubleConsumer consumer) {
             super(x, y, width, height, Component.empty(), Math.max(0.0, Math.min(1.0, value)));
             this.label = label;
+            this.displayMax = displayMax;
+            this.suffix = suffix;
             this.consumer = consumer;
             updateMessage();
         }
 
         @Override
         protected void updateMessage() {
-            setMessage(Component.literal(label + ": " + Math.round(value * 100) + "%"));
+            setMessage(Component.literal(label + ": " + Math.round(value * displayMax) + suffix));
         }
 
         @Override
