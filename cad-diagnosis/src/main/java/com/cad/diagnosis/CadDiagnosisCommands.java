@@ -1,27 +1,27 @@
 package com.cad.diagnosis;
 
 import com.mojang.brigadier.Command;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.minecraft.text.Text;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.minecraft.network.chat.Component;
 
 public final class CadDiagnosisCommands {
     private CadDiagnosisCommands() {}
 
     public static void register() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
-                dispatcher.register(ClientCommandManager.literal("cdiag")
-                        .then(ClientCommandManager.literal("report").executes(context -> {
-                            var client = net.minecraft.client.MinecraftClient.getInstance();
-                            context.getSource().sendFeedback(Text.literal(
-                                    "Cad Diagnosis | FPS: " + client.getCurrentFps()
+                dispatcher.register(ClientCommands.literal("cdiag")
+                        .then(ClientCommands.literal("report").executes(context -> {
+                            var source = context.getSource();
+                            source.sendFeedback(Component.literal(
+                                    "Cad Diagnosis | FPS: " + source.getClient().getFps()
                                     + " | Heap: " + mb(CadDiagnosisSampler.getHeapUsedBytes())
                                     + " / " + mb(CadDiagnosisSampler.getHeapMaxBytes()) + " MB"
                                     + " | Last client tick gap: " + CadDiagnosisSampler.getLastTickGapMillis() + " ms"
                                     + " | GC count/time: " + CadDiagnosisSampler.getGcCollectionCount()
                                     + " / " + CadDiagnosisSampler.getGcCollectionTimeMillis() + " ms"
                             ));
-                            context.getSource().sendFeedback(Text.literal(
+                            source.sendFeedback(Component.literal(
                                     "Not measured yet: GPU load, CPU utilization, frame-time percentiles and per-mod costs."
                             ));
                             return Command.SINGLE_SUCCESS;
