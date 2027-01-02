@@ -57,7 +57,7 @@ public final class CadBenchmark {
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (!running) return;
+            if (!running || !CadConfig.enabled) return;
             long now = System.nanoTime();
             if (lastTickAt != 0L) {
                 long gap = now - lastTickAt;
@@ -76,6 +76,7 @@ public final class CadBenchmark {
     }
 
     public static Component start() {
+        if (!CadConfig.enabled) return Component.literal("[Oxygen] Функции мода отключены в настройках.");
         if (running) return Component.literal("[Cad Benchmark] Тест уже запущен.");
         fpsCount = 0;
         frameIntervalCount = 0;
