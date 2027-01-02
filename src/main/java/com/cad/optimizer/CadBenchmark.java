@@ -18,6 +18,7 @@ public final class CadBenchmark {
     private static final long SAMPLE_INTERVAL_NS = 1_000_000_000L;
     private static final long STALL_THRESHOLD_NS = 100_000_000L;
     private static final List<Integer> fpsSamples = new ArrayList<>();
+    private static final List<Long> worldPassSamples = new ArrayList<>();
     private static boolean running;
     private static long startedAt;
     private static long lastTickAt;
@@ -29,6 +30,12 @@ public final class CadBenchmark {
     private static long longestTickGapMs;
 
     private CadBenchmark() {}
+
+    public static boolean isRunning() { return running; }
+
+    public static void recordWorldPassSample(long nanos) {
+        if (running && worldPassSamples.size() < 18_000) worldPassSamples.add(nanos);
+    }
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -59,6 +66,7 @@ public final class CadBenchmark {
     public static Component start() {
         if (running) return Component.literal("[Cad Benchmark] Тест уже запущен.");
         fpsSamples.clear();
+        worldPassSamples.clear();
         tickStalls = 0;
         longestTickGapMs = 0;
         startedAt = System.nanoTime();
@@ -112,16 +120,32 @@ public final class CadBenchmark {
         out.append("FPS P10 (1-second samples; not true frame-time 1% low): ").append(p10).append('\n');
         out.append("FPS minimum (1-second samples): ").append(min).append('\n');
         out.append("Main-thread tick gaps >= 100 ms: ").append(tickStalls).append('\n');
+        List<Long> renderSorted = new ArrayList<>(worldPassSamples);
+        renderSorted.sort(Comparator.naturalOrder());
+        out.append("World render-pass CPU time samples: ").append(renderSorted.size()).append('\n');
+        out.append("World render-pass CPU time P50/P95/P99: ")
+                .append(percentileLong(renderSorted, 50) / 1_000_000.0).append(" / ")
+                .append(percentileLong(renderSorted, 95) / 1_000_000.0).append(" / ")
+                .append(percentileLong(renderSorted, 99) / 1_000_000.0).append(" ms\n");
+        out.append("World render-pass CPU time max: ")
+                .append(renderSorted.isEmpty() ? 0 : renderSorted.get(renderSorted.size() - 1) / 1_000_000.0).append(" ms\n');
         out.append("Longest main-thread tick gap: ").append(longestTickGapMs).append(" ms\n");
         out.append("Heap used at start: ").append(toMiB(heapAtStart)).append(" MiB\n");
         out.append("Heap used at end: ").append(toMiB(heapEnd)).append(" MiB\n");
         out.append("GC time during test: ").append(gcDelta).append(" ms (JVM-reported cumulative delta)\n");
         out.append("\nFPS samples (one per second):\n");
         for (int i = 0; i < fpsSamples.size(); i++) out.append(i + 1).append(": ").append(fpsSamples.get(i)).append('\n');
-        out.append("\nLimitations: this first benchmark records periodic FPS samples and client-tick stalls. ");
-        out.append("It does not yet measure per-frame frametime, GPU utilization, or a true frame-time 1% low. ");
+        out.append("\nLimitations: world render-pass values are CPU wall-clock intervals between Fabric START_MAIN and AFTER_RENDER_PASS. ");
+        out.append("They are not full-frame frametime and do not measure GPU completion/utilization. ");
+        out.append("FPS P10 is still based on one-second FPS samples, not true frame-time 1% low. ");
         out.append("Compare runs only with the same world, location, settings, render distance, and test duration.\n");
         return out.toString();
+    }
+
+    private static long percentileLong(List<Long> sorted, int percentile) {
+        if (sorted.isEmpty()) return 0L;
+        int index = Math.max(0, (int) Math.ceil(percentile / 100.0 * sorted.size()) - 1);
+        return sorted.get(index);
     }
 
     private static int percentile(List<Integer> sorted, int percentile) {
