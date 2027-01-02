@@ -21,6 +21,15 @@ public final class CadPvp {
     private static void tick(Minecraft client) {
         if (client.options == null) return;
 
+        if (!CadConfig.enabled) {
+            if (changedGamma && originalGamma != null) {
+                client.options.gamma().set(originalGamma);
+                originalGamma = null;
+                changedGamma = false;
+            }
+            return;
+        }
+
         boolean shouldBrighten = CadConfig.pvpMode && CadConfig.brighterWorld;
         if (shouldBrighten) {
             if (!changedGamma) {
