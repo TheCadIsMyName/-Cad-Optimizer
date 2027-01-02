@@ -82,9 +82,10 @@ public final class CadConfigScreen extends Screen {
     }
 
     private void updateScrollBounds() {
-        int contentBottom = 30 + 22 * 7 + 20 + 62;
-        // Reserve the footer and preview area; derive the scroll range from the real viewport.
-        int viewportBottom = Math.max(65, height - 34);
+        int previewBaseY = 30 + 22 * 8 + 8;
+        int contentBottom = previewBaseY + 32 + 4 + 24;
+        int viewportTop = 29;
+        int viewportBottom = Math.max(viewportTop + 24, height - 32);
         maxScroll = Math.max(0, contentBottom - viewportBottom);
         scrollOffset = Math.max(0, Math.min(scrollOffset, maxScroll));
         for (Control control : controls) {
@@ -92,7 +93,9 @@ public final class CadConfigScreen extends Screen {
             if (widget.getMessage().getString().equals("Назад")) continue;
             int y = control.baseY() - scrollOffset;
             widget.setY(y);
-            // Widgets outside the screen are naturally clipped by the screen bounds.
+            boolean insideViewport = y >= viewportTop && y + widget.getHeight() <= viewportBottom;
+            widget.visible = insideViewport;
+            widget.active = insideViewport;
         }
     }
 
@@ -215,11 +218,11 @@ public final class CadConfigScreen extends Screen {
         graphics.fill(8, 27, width - 8, Math.max(62, height - 31), 0xFF172333);
         graphics.fill(8, 27, width - 8, 29, 0xFF3A8DCC);
         graphics.centeredText(font, title, width / 2, 8, 0xFFEAF4FF);
-        graphics.text(font, "Прокрутка: колесо мыши / свайп", 12, 20, 0xFF9FB6CC);
+        graphics.text(font, "Прокрутка: колесо мыши", 12, 20, 0xFF9FB6CC);
 
-        int previewY = 30 + 22 * 6 + 20 - scrollOffset;
-        int viewportBottom = Math.max(65, height - 34);
-        if (previewY >= 28 && previewY + 32 <= viewportBottom) {
+        int previewY = 30 + 22 * 8 + 8 - scrollOffset;
+        int viewportBottom = Math.max(53, height - 32);
+        if (previewY >= 29 && previewY + 32 <= viewportBottom) {
             graphics.fill(12, previewY, width - 12, previewY + 32, 0xFF22364B);
             graphics.fill(12, previewY, 14, previewY + 32, 0xFF4BA6E8);
             String preview = switch (CadConfig.selectedHudElement) {
@@ -236,8 +239,8 @@ public final class CadConfigScreen extends Screen {
             if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(id)) detected.add(id);
         }
         String mods = detected.isEmpty() ? "не обнаружены" : String.join(", ", detected);
-        int infoY = previewY + 37;
-        if (infoY >= 28 && infoY + 12 <= viewportBottom) {
+        int infoY = previewY + 36;
+        if (infoY >= 29 && infoY + 24 <= viewportBottom) {
             graphics.text(font, "Установлены: " + mods, 12, infoY, 0xFF9FB6CC);
             graphics.text(font, "Пока это только обнаружение модов.", 12, infoY + 12, 0xFF9FB6CC);
         }
