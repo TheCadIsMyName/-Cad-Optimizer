@@ -92,9 +92,8 @@ public final class CadConfigScreen extends Screen {
             AbstractWidget widget = control.widget();
             if (widget.getMessage().getString().equals("Назад")) continue;
             int y = control.baseY() - scrollOffset;
-            widget.setY(y);
             boolean insideViewport = y >= viewportTop && y + widget.getHeight() <= viewportBottom;
-            widget.visible = insideViewport;
+            widget.setY(insideViewport ? y : -1000);
             widget.active = insideViewport;
         }
     }
