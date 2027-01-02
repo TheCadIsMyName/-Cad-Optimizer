@@ -131,63 +131,63 @@ public final class CadBenchmark {
 
     private static String buildReport(long durationMs, double average, int p10, int min, long heapEnd, long gcDelta) {
         StringBuilder out = new StringBuilder();
-        out.append("CAD OPTIMIZER BENCHMARK\\n");
-        out.append("Started: ").append(Instant.now().minusMillis(durationMs)).append('\\n');
-        out.append("Duration: ").append(durationMs).append(" ms\\n");
-        out.append("FPS average (1-second samples): ").append(String.format(Locale.ROOT, "%.2f", average)).append('\\n');
-        out.append("FPS P10 (1-second samples; coarse metric, not frame percentile): ").append(p10).append('\\n');
-        out.append("FPS minimum (1-second samples): ").append(min).append('\\n');
+        out.append("CAD OPTIMIZER BENCHMARK\n");
+        out.append("Started: ").append(Instant.now().minusMillis(durationMs)).append('\n');
+        out.append("Duration: ").append(durationMs).append(" ms\n");
+        out.append("FPS average (1-second samples): ").append(String.format(Locale.ROOT, "%.2f", average)).append('\n');
+        out.append("FPS P10 (1-second samples; coarse metric, not frame percentile): ").append(p10).append('\n');
+        out.append("FPS minimum (1-second samples): ").append(min).append('\n');
 
         long[] intervals = sortedCopy(frameIntervalSamples, frameIntervalCount);
-        out.append("\\nFRAME PACING (CPU frame-start intervals; not GPU/display presentation timing)\\n");
-        out.append("Captured frame intervals: ").append(intervals.length).append('\\n');
-        out.append("Average cadence FPS: ").append(String.format(Locale.ROOT, "%.2f", averageFps(intervals))).append('\\n');
+        out.append("\nFRAME PACING (CPU frame-start intervals; not GPU/display presentation timing)\n");
+        out.append("Captured frame intervals: ").append(intervals.length).append('\n');
+        out.append("Average cadence FPS: ").append(String.format(Locale.ROOT, "%.2f", averageFps(intervals))).append('\n');
         out.append("Frame interval P50/P95/P99: ")
                 .append(ms(percentileLong(intervals, 50))).append(" / ")
                 .append(ms(percentileLong(intervals, 95))).append(" / ")
-                .append(ms(percentileLong(intervals, 99))).append(" ms\\n");
+                .append(ms(percentileLong(intervals, 99))).append(" ms\n");
         out.append("1% low FPS (mean cadence of slowest 1% intervals): ")
-                .append(String.format(Locale.ROOT, "%.2f", onePercentLow(intervals))).append('\\n');
+                .append(String.format(Locale.ROOT, "%.2f", onePercentLow(intervals))).append('\n');
 
         long[] renderSorted = sortedCopy(renderCpuSamples, renderCpuCount);
-        out.append("\\nRENDER LOOP CPU TIME (Minecraft.renderFrame execution)\\n");
-        out.append("Samples: ").append(renderSorted.length).append('\\n');
+        out.append("\nRENDER LOOP CPU TIME (Minecraft.renderFrame execution)\n");
+        out.append("Samples: ").append(renderSorted.length).append('\n');
         out.append("CPU duration P50/P95/P99/max: ")
                 .append(ms(percentileLong(renderSorted, 50))).append(" / ")
                 .append(ms(percentileLong(renderSorted, 95))).append(" / ")
                 .append(ms(percentileLong(renderSorted, 99))).append(" / ")
-                .append(ms(renderSorted.length == 0 ? 0L : renderSorted[renderSorted.length - 1])).append(" ms\\n");
+                .append(ms(renderSorted.length == 0 ? 0L : renderSorted[renderSorted.length - 1])).append(" ms\n");
 
         long[] worldSorted = sortedCopy(worldPassSamples, worldPassCount);
-        out.append("\\nWORLD RENDER PASS CPU INTERVAL\\n");
-        out.append("Samples: ").append(worldSorted.length).append('\\n');
+        out.append("\nWORLD RENDER PASS CPU INTERVAL\n");
+        out.append("Samples: ").append(worldSorted.length).append('\n');
         out.append("P50/P95/P99/max: ")
                 .append(ms(percentileLong(worldSorted, 50))).append(" / ")
                 .append(ms(percentileLong(worldSorted, 95))).append(" / ")
                 .append(ms(percentileLong(worldSorted, 99))).append(" / ")
-                .append(ms(worldSorted.length == 0 ? 0L : worldSorted[worldSorted.length - 1])).append(" ms\\n");
+                .append(ms(worldSorted.length == 0 ? 0L : worldSorted[worldSorted.length - 1])).append(" ms\n");
 
-        out.append("\\nMAIN THREAD\\n");
-        out.append("Tick gaps >= 100 ms: ").append(tickStalls).append('\\n');
-        out.append("Longest main-thread tick gap: ").append(longestTickGapMs).append(" ms\\n");
-        out.append("\\nMEMORY\\n");
-        out.append("Heap used at start: ").append(toMiB(heapAtStart)).append(" MiB\\n");
-        out.append("Heap used at end: ").append(toMiB(heapEnd)).append(" MiB\\n");
-        out.append("GC time during test: ").append(gcDelta).append(" ms (JVM cumulative delta)\\n");
+        out.append("\nMAIN THREAD\n");
+        out.append("Tick gaps >= 100 ms: ").append(tickStalls).append('\n');
+        out.append("Longest main-thread tick gap: ").append(longestTickGapMs).append(" ms\n");
+        out.append("\nMEMORY\n");
+        out.append("Heap used at start: ").append(toMiB(heapAtStart)).append(" MiB\n");
+        out.append("Heap used at end: ").append(toMiB(heapEnd)).append(" MiB\n");
+        out.append("GC time during test: ").append(gcDelta).append(" ms (JVM cumulative delta)\n");
 
-        out.append("\\nFPS samples (one per second):\\n");
+        out.append("\nFPS samples (one per second):\n");
         for (int i = 0; i < fpsCount; i++) {
-            out.append(i + 1).append(": ").append(fpsSamples[i]).append('\\n');
+            out.append(i + 1).append(": ").append(fpsSamples[i]).append('\n');
         }
 
-        out.append("\\nMEASUREMENT LIMITATIONS\\n");
+        out.append("\nMEASUREMENT LIMITATIONS\n");
         out.append("Frame intervals are measured between entries into Minecraft.renderFrame; they estimate CPU-side frame cadence. ");
         out.append("They are not GPU completion time or Android display presentation timestamps. ");
         out.append("renderFrame duration is CPU wall-clock execution time and may include waits performed inside that method. ");
         out.append("World render-pass timing is a separate CPU interval between Fabric START_MAIN and AFTER_RENDER_PASS; ");
         out.append("with improved transparency enabled, AFTER_RENDER_PASS can occur before later translucent passes. ");
         out.append("GPU utilization and GPU execution time are not measured by this report. ");
-        out.append("Compare runs with identical world/location, settings, render distance, launcher, and test duration.\\n");
+        out.append("Compare runs with identical world/location, settings, render distance, launcher, and test duration.\n");
         return out.toString();
     }
 
