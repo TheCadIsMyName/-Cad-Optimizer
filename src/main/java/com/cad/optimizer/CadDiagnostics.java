@@ -54,8 +54,15 @@ public final class CadDiagnostics {
         long used = runtime.totalMemory() - runtime.freeMemory();
         source.sendFeedback(Component.literal("§a[Cad Diagnostics] §fRuntime snapshot"));
         source.sendFeedback(Component.literal("§eFPS: §f" + source.getClient().getFps()));
+        double heapPercent = runtime.maxMemory() > 0L ? used * 100.0 / runtime.maxMemory() : 0.0;
         source.sendFeedback(Component.literal("§eHeap used / allocated / limit: §f"
-                + toMiB(used) + " / " + toMiB(runtime.totalMemory()) + " / " + toMiB(runtime.maxMemory()) + " MiB"));
+                + toMiB(used) + " / " + toMiB(runtime.totalMemory()) + " / " + toMiB(runtime.maxMemory()) + " MiB"
+                + " (" + String.format(Locale.ROOT, "%.1f", heapPercent) + "% used)"));
+        if (heapPercent >= 90.0) {
+            source.sendFeedback(Component.literal("§c[Cad] Heap pressure: CRITICAL — почти исчерпан лимит памяти JVM."));
+        } else if (heapPercent >= 80.0) {
+            source.sendFeedback(Component.literal("§e[Cad] Heap pressure: HIGH — мало свободного места в heap."));
+        }
         source.sendFeedback(Component.literal("§eLogical CPU processors: §f" + runtime.availableProcessors()));
         source.sendFeedback(Component.literal("§eLoaded mods: §f" + FabricLoader.getInstance().getAllMods().size()));
         source.sendFeedback(Component.literal("§7GPU utilization and per-frame GPU time: not exposed by this report"));
@@ -79,6 +86,10 @@ public final class CadDiagnostics {
         out.append("Heap used: ").append(toMiB(used)).append(" MiB\n");
         out.append("Heap allocated: ").append(toMiB(runtime.totalMemory())).append(" MiB\n");
         out.append("Heap limit: ").append(toMiB(runtime.maxMemory())).append(" MiB\n");
+        double heapPercent = runtime.maxMemory() > 0L ? used * 100.0 / runtime.maxMemory() : 0.0;
+        out.append("Heap used percentage: ").append(String.format(Locale.ROOT, "%.1f", heapPercent)).append("%\n");
+        out.append("Heap pressure assessment: ").append(heapPercent >= 90.0 ? "CRITICAL" : heapPercent >= 80.0 ? "HIGH" : heapPercent >= 65.0 ? "MODERATE" : "LOW").append('\n');
+        out.append("Assessment note: high heap usage can increase GC pressure, but does not by itself prove the cause of a frame drop.\n");
         long gcCount = 0;
         long gcMillis = 0;
         for (GarbageCollectorMXBean bean : ManagementFactory.getGarbageCollectorMXBeans()) {
