@@ -12,7 +12,7 @@ public final class FpsHud {
         HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR,
                 Identifier.fromNamespaceAndPath(CadOptimizerClient.MOD_ID, "hud"), graphics -> {
             Minecraft mc = Minecraft.getInstance();
-            if (mc.player == null) return;
+            if (!CadConfig.enabled || mc.player == null) return;
             if (CadConfig.showFps) {
                 graphics.pose().pushMatrix();
                 graphics.pose().translate(CadConfig.fpsX, CadConfig.fpsY);
