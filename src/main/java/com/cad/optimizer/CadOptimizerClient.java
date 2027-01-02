@@ -15,6 +15,7 @@ public final class CadOptimizerClient implements ClientModInitializer {
         FpsHud.register();
         CadDiagnostics.register();
         CadBenchmark.register();
+        CadFrameProfiler.register();
         LOGGER.info("Cad Optimizer initialized.");
     }
 }
