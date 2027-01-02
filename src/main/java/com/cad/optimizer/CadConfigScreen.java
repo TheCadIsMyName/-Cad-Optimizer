@@ -38,7 +38,7 @@ public final class CadConfigScreen extends Screen {
         addToggle("Бег / плавание (HUD)", CadConfig.showMovement, left, top, width - left * 2, v -> CadConfig.showMovement = v);
         addToggle("FPS", CadConfig.showFps, left, top + row, buttonWidth, v -> CadConfig.showFps = v);
         addToggle("Координаты", CadConfig.showCoordinates, right, top + row, buttonWidth, v -> CadConfig.showCoordinates = v);
-        addControl(Button.builder(Component.literal("PvP Mode — настройки"), b -> minecraft.setScreen(new CadPvpScreen(this)))
+        addControl(Button.builder(Component.literal("PvP Mode — настройки"), b -> minecraft.gui.setScreen(new CadPvpScreen(this)))
                 .bounds(left, top + row * 2, buttonWidth, 20).build());
         addToggle("Яркость", CadConfig.brighterWorld, right, top + row * 2, buttonWidth, v -> CadConfig.brighterWorld = v);
 
