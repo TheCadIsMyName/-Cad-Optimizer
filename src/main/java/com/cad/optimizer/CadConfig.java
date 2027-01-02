@@ -10,7 +10,7 @@ import java.util.Properties;
 
 public final class CadConfig {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("cad-optimizer.properties");
-    public static boolean showFps = true, showMovement = true, showCoordinates = false;
+    public static boolean showFps = true, showMovement = true, showCoordinates = false, showSpeed = true;
     public static boolean pvpMode = false;
     public static boolean brighterWorld = true;
     public static int brightnessPercent = 100;
@@ -26,6 +26,7 @@ public final class CadConfig {
     public static int fpsX = 4, fpsY = 4, fpsScale = 100;
     public static int movementX = 4, movementY = 27, movementScale = 100;
     public static int coordinatesX = 4, coordinatesY = 46, coordinatesScale = 100;
+    public static int speedX = 4, speedY = 65, speedScale = 100;
     private CadConfig() {}
     public static void load() {
         if (!Files.exists(FILE)) { save(); return; }
@@ -35,6 +36,7 @@ public final class CadConfig {
             showFps = Boolean.parseBoolean(p.getProperty("showFps", "true"));
             showMovement = Boolean.parseBoolean(p.getProperty("showMovement", "true"));
             showCoordinates = Boolean.parseBoolean(p.getProperty("showCoordinates", "false"));
+            showSpeed = Boolean.parseBoolean(p.getProperty("showSpeed", "true"));
             pvpMode = Boolean.parseBoolean(p.getProperty("pvpMode", "false"));
             brighterWorld = Boolean.parseBoolean(p.getProperty("brighterWorld", "true"));
             brightnessPercent = clamp(parseInt(p.getProperty("brightnessPercent"), 100), 0, 100);
@@ -49,12 +51,13 @@ public final class CadConfig {
             backgroundOpacity = clamp(parseInt(p.getProperty("backgroundOpacity"), 25), 0, 100);
             fpsX = clamp(parseInt(p.getProperty("fpsX"), 4), 0, 1000); fpsY = clamp(parseInt(p.getProperty("fpsY"), 4), 0, 1000); fpsScale = clamp(parseInt(p.getProperty("fpsScale"), 100), 50, 200);
             movementX = clamp(parseInt(p.getProperty("movementX"), 4), 0, 1000); movementY = clamp(parseInt(p.getProperty("movementY"), 27), 0, 1000); movementScale = clamp(parseInt(p.getProperty("movementScale"), 100), 50, 200);
-            coordinatesX = clamp(parseInt(p.getProperty("coordinatesX"), 4), 0, 1000); coordinatesY = clamp(parseInt(p.getProperty("coordinatesY"), 46), 0, 1000); coordinatesScale = clamp(parseInt(p.getProperty("coordinatesScale"), 50), 50, 200);
+            coordinatesX = clamp(parseInt(p.getProperty("coordinatesX"), 4), 0, 1000); coordinatesY = clamp(parseInt(p.getProperty("coordinatesY"), 46), 0, 1000); coordinatesScale = clamp(parseInt(p.getProperty("coordinatesScale"), 100), 50, 200);
+            speedX = clamp(parseInt(p.getProperty("speedX"), 4), 0, 1000); speedY = clamp(parseInt(p.getProperty("speedY"), 65), 0, 1000); speedScale = clamp(parseInt(p.getProperty("speedScale"), 100), 50, 200);
         } catch (IOException e) { CadOptimizerClient.LOGGER.error("Could not load Cad Optimizer settings", e); }
     }
     public static void save() {
         Properties p = new Properties();
-        p.setProperty("showFps", Boolean.toString(showFps)); p.setProperty("showMovement", Boolean.toString(showMovement)); p.setProperty("showCoordinates", Boolean.toString(showCoordinates));
+        p.setProperty("showFps", Boolean.toString(showFps)); p.setProperty("showMovement", Boolean.toString(showMovement)); p.setProperty("showCoordinates", Boolean.toString(showCoordinates)); p.setProperty("showSpeed", Boolean.toString(showSpeed));
         p.setProperty("pvpMode", Boolean.toString(pvpMode));
         p.setProperty("brighterWorld", Boolean.toString(brighterWorld));
         p.setProperty("brightnessPercent", Integer.toString(brightnessPercent));
@@ -69,6 +72,7 @@ public final class CadConfig {
         p.setProperty("fpsX", Integer.toString(fpsX)); p.setProperty("fpsY", Integer.toString(fpsY)); p.setProperty("fpsScale", Integer.toString(fpsScale));
         p.setProperty("movementX", Integer.toString(movementX)); p.setProperty("movementY", Integer.toString(movementY)); p.setProperty("movementScale", Integer.toString(movementScale));
         p.setProperty("coordinatesX", Integer.toString(coordinatesX)); p.setProperty("coordinatesY", Integer.toString(coordinatesY)); p.setProperty("coordinatesScale", Integer.toString(coordinatesScale));
+        p.setProperty("speedX", Integer.toString(speedX)); p.setProperty("speedY", Integer.toString(speedY)); p.setProperty("speedScale", Integer.toString(speedScale));
         try { Files.createDirectories(FILE.getParent()); try (Writer w = Files.newBufferedWriter(FILE)) { p.store(w, "Cad Optimizer settings"); } }
         catch (IOException e) { CadOptimizerClient.LOGGER.error("Could not save Cad Optimizer settings", e); }
     }
