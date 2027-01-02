@@ -51,7 +51,7 @@ public final class CadDiagnostics {
                                 .executes(context -> {
                                     CadAdaptiveSetup.report(context.getSource().getClient(), context.getSource()::sendFeedback);
                                     return 1;
-                                })));
+                                }))));
     }
 
     private static void sendSummary(FabricClientCommandSource source) {
