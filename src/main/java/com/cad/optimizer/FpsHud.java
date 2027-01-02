@@ -47,6 +47,19 @@ public final class FpsHud {
                 graphics.text(mc.font, Component.literal(speed), 3, 4, 0xFFFFFFFF);
                 graphics.pose().popMatrix();
             }
+            if (CadConfig.showPing && mc.getConnection() != null) {
+                var playerInfo = mc.getConnection().getPlayerInfo(player.getUUID());
+                if (playerInfo != null) {
+                    String ping = "Ping: " + Math.max(0, playerInfo.getLatency()) + " ms";
+                    graphics.pose().pushMatrix();
+                    graphics.pose().translate(CadConfig.pingX, CadConfig.pingY);
+                    graphics.pose().scale(CadConfig.pingScale / 100.0f, CadConfig.pingScale / 100.0f);
+                    int pingWidth = mc.font.width(ping);
+                    graphics.fill(0, 0, pingWidth + 6, 16, CadConfig.backgroundColor());
+                    graphics.text(mc.font, Component.literal(ping), 3, 4, 0xFFFFFFFF);
+                    graphics.pose().popMatrix();
+                }
+            }
             if (CadConfig.showCoordinates) {
                 String coords = String.format(java.util.Locale.ROOT, "XYZ: %.1f / %.1f / %.1f", player.getX(), player.getY(), player.getZ());
                 graphics.pose().pushMatrix();
