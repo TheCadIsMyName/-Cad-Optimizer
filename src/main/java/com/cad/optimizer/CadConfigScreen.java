@@ -217,7 +217,8 @@ public final class CadConfigScreen extends Screen {
         int previewY = 30 + 22 * 6 + 20 - scrollOffset;
         int viewportBottom = Math.max(65, height - 34);
         if (previewY >= 28 && previewY + 32 <= viewportBottom) {
-            graphics.fill(12, previewY, width - 12, previewY + 32, 0xFF22364B);\n            graphics.fill(12, previewY, 14, previewY + 32, 0xFF4BA6E8);
+            graphics.fill(12, previewY, width - 12, previewY + 32, 0xFF22364B);
+            graphics.fill(12, previewY, 14, previewY + 32, 0xFF4BA6E8);
             String preview = switch (CadConfig.selectedHudElement) {
                 case 1 -> CadConfig.showMovement ? "SPRINT / SWIM — показывается только при беге или плавании" : "Бег / плавание: ВЫКЛ (скрыто в игре)";
                 case 2 -> CadConfig.showCoordinates ? "XYZ: 120.5 / 64.0 / -32.5" : "Координаты: ВЫКЛ";
