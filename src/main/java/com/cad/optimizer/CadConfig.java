@@ -10,6 +10,7 @@ import java.util.Properties;
 
 public final class CadConfig {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("cad-optimizer.properties");
+    public static boolean enabled = true;
     public static boolean showFps = true, showMovement = true, showCoordinates = false, showSpeed = true, showPing = true;
     public static boolean pvpMode = false;
     public static boolean brighterWorld = true;
@@ -34,6 +35,7 @@ public final class CadConfig {
         Properties p = new Properties();
         try (Reader reader = Files.newBufferedReader(FILE)) {
             p.load(reader);
+            enabled = Boolean.parseBoolean(p.getProperty("enabled", "true"));
             showFps = Boolean.parseBoolean(p.getProperty("showFps", "true"));
             showMovement = Boolean.parseBoolean(p.getProperty("showMovement", "true"));
             showCoordinates = Boolean.parseBoolean(p.getProperty("showCoordinates", "false"));
@@ -60,6 +62,7 @@ public final class CadConfig {
     }
     public static void save() {
         Properties p = new Properties();
+        p.setProperty("enabled", Boolean.toString(enabled));
         p.setProperty("showFps", Boolean.toString(showFps)); p.setProperty("showMovement", Boolean.toString(showMovement)); p.setProperty("showCoordinates", Boolean.toString(showCoordinates)); p.setProperty("showSpeed", Boolean.toString(showSpeed)); p.setProperty("showPing", Boolean.toString(showPing));
         p.setProperty("pvpMode", Boolean.toString(pvpMode));
         p.setProperty("brighterWorld", Boolean.toString(brighterWorld));
