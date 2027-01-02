@@ -2,16 +2,13 @@ package com.cad.optimizer;
 
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
- * Measures the CPU wall-clock interval spent inside the main world render pass.
- * This is not full-frame time and does not measure GPU completion time.
+ * Captures CPU-side frame cadence and renderFrame execution time.
+ * These measurements do not represent GPU completion or display presentation time.
  */
 public final class CadFrameProfiler {
-    private static final int MAX_SAMPLES = 18_000;
-    private static final List<Long> worldPassSamples = new ArrayList<>();
+    private static long previousFrameStartedAt;
+    private static long currentFrameStartedAt;
     private static long worldPassStartedAt;
 
     private CadFrameProfiler() {}
@@ -35,18 +32,35 @@ public final class CadFrameProfiler {
         });
     }
 
-    public static void clearSamples() {
-        worldPassSamples.clear();
-        worldPassStartedAt = 0L;
+    public static void beginFrame() {
+        if (!CadBenchmark.isRunning()) {
+            previousFrameStartedAt = 0L;
+            currentFrameStartedAt = 0L;
+            return;
+        }
+
+        long now = System.nanoTime();
+        if (previousFrameStartedAt != 0L) {
+            CadBenchmark.recordFrameInterval(now - previousFrameStartedAt);
+        }
+        previousFrameStartedAt = now;
+        currentFrameStartedAt = now;
     }
 
-    static void addSample(long nanos) {
-        if (worldPassSamples.size() < MAX_SAMPLES) {
-            worldPassSamples.add(nanos);
+    public static void endFrame() {
+        long startedAt = currentFrameStartedAt;
+        currentFrameStartedAt = 0L;
+        if (startedAt == 0L || !CadBenchmark.isRunning()) return;
+
+        long elapsed = System.nanoTime() - startedAt;
+        if (elapsed > 0L) {
+            CadBenchmark.recordRenderCpuSample(elapsed);
         }
     }
 
-    public static List<Long> getWorldPassSamples() {
-        return new ArrayList<>(worldPassSamples);
+    public static void resetFrameTiming() {
+        previousFrameStartedAt = 0L;
+        currentFrameStartedAt = 0L;
+        worldPassStartedAt = 0L;
     }
 }

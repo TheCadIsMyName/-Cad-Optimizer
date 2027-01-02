@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.cad.optimizer.mixin",
+  "refmap": "cad_optimizer.refmap.json",
+  "client": [
+    "MinecraftFrameMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
