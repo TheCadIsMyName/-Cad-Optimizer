@@ -1,12 +1,10 @@
 package com.cad.optimizer;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 public final class OxygenAccess {
     private static KeyMapping openSettings;
@@ -14,17 +12,16 @@ public final class OxygenAccess {
     private OxygenAccess() {}
 
     public static void register() {
-        openSettings = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.cad_optimizer.open_settings",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_O,
-                "category.cad_optimizer"
+                InputConstants.KEY_O,
+                KeyMapping.Category.MISC
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openSettings.consumeClick()) {
-                if (client.screen == null) {
-                    client.setScreen(new CadConfigScreen(null));
+                if (client.player != null) {
+                    client.gui.setScreen(new CadConfigScreen(null));
                 }
             }
         });
