@@ -128,7 +128,7 @@ public final class CadBenchmark {
                 .append(percentileLong(renderSorted, 95) / 1_000_000.0).append(" / ")
                 .append(percentileLong(renderSorted, 99) / 1_000_000.0).append(" ms\n");
         out.append("World render-pass CPU time max: ")
-                .append(renderSorted.isEmpty() ? 0 : renderSorted.get(renderSorted.size() - 1) / 1_000_000.0).append(" ms\n');
+                .append(renderSorted.isEmpty() ? 0 : renderSorted.get(renderSorted.size() - 1) / 1_000_000.0).append(" ms\n");
         out.append("Longest main-thread tick gap: ").append(longestTickGapMs).append(" ms\n");
         out.append("Heap used at start: ").append(toMiB(heapAtStart)).append(" MiB\n");
         out.append("Heap used at end: ").append(toMiB(heapEnd)).append(" MiB\n");
