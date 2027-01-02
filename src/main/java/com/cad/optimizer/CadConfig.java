@@ -47,7 +47,7 @@ public final class CadConfig {
             reduceTotem = Boolean.parseBoolean(p.getProperty("reduceTotem", "false"));
             reducePumpkin = Boolean.parseBoolean(p.getProperty("reducePumpkin", "false"));
             reduceSpyglass = Boolean.parseBoolean(p.getProperty("reduceSpyglass", "false"));
-            selectedHudElement = clamp(parseInt(p.getProperty("selectedHudElement"), 0), 0, 2);
+            selectedHudElement = clamp(parseInt(p.getProperty("selectedHudElement"), 0), 0, 3);
             backgroundOpacity = clamp(parseInt(p.getProperty("backgroundOpacity"), 25), 0, 100);
             fpsX = clamp(parseInt(p.getProperty("fpsX"), 4), 0, 1000); fpsY = clamp(parseInt(p.getProperty("fpsY"), 4), 0, 1000); fpsScale = clamp(parseInt(p.getProperty("fpsScale"), 100), 50, 200);
             movementX = clamp(parseInt(p.getProperty("movementX"), 4), 0, 1000); movementY = clamp(parseInt(p.getProperty("movementY"), 27), 0, 1000); movementScale = clamp(parseInt(p.getProperty("movementScale"), 100), 50, 200);
