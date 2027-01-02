@@ -55,7 +55,7 @@ public final class CadDiagnostics {
                         .then(ClientCommands.literal("settings")
                                 .executes(context -> {
                                     var client = context.getSource().getClient();
-                                    client.gui.setScreen(new CadConfigScreen(client.screen));
+                                    client.gui.setScreen(new CadConfigScreen(null));
                                     return 1;
                                 }))));
     }
