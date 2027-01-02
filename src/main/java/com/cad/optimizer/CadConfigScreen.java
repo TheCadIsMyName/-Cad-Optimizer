@@ -61,7 +61,7 @@ public final class CadConfigScreen extends Screen {
         });
 
         addButton(Component.literal("Настроить элемент HUD: " + selectedName()), left, top + row * 6, width - left * 2, b -> {
-            CadConfig.selectedHudElement = (CadConfig.selectedHudElement + 1) % 3;
+            CadConfig.selectedHudElement = (CadConfig.selectedHudElement + 1) % 4;
             b.setMessage(Component.literal("Настроить элемент HUD: " + selectedName()));
             rebuildPositionSliders();
             CadConfig.save();
