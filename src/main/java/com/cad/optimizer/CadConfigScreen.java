@@ -1,14 +1,23 @@
 package com.cad.optimizer;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public final class CadConfigScreen extends Screen {
     private final Screen parent;
+    private final List<Control> controls = new ArrayList<>();
+    private int scrollOffset;
+    private int maxScroll;
+
+    private record Control(AbstractWidget widget, int baseY) {}
 
     public CadConfigScreen(Screen parent) {
         super(Component.literal("Cad Optimizer"));
@@ -17,6 +26,7 @@ public final class CadConfigScreen extends Screen {
 
     @Override
     protected void init() {
+        controls.clear();
         int gap = 8;
         int buttonWidth = Math.max(112, Math.min(190, (width - 28 - gap) / 2));
         int left = (width - buttonWidth * 2 - gap) / 2;
@@ -30,9 +40,10 @@ public final class CadConfigScreen extends Screen {
         addToggle("PvP режим", CadConfig.pvpMode, right, top + row, buttonWidth, v -> CadConfig.pvpMode = v);
         addToggle("Яркость", CadConfig.brighterWorld, left, top + row * 2, buttonWidth, v -> CadConfig.brighterWorld = v);
 
-        addRenderableWidget(new ValueSlider(left, top + row * 3, width - left * 2, 20,
+        addControl(new ValueSlider(left, top + row * 3, width - left * 2, 20,
                 "Яркость", CadConfig.brightnessPercent / 100.0, 100, "%", value -> {
             CadConfig.brightnessPercent = (int) Math.round(value * 100);
+            CadConfig.save();
         }));
 
         addButton(opacityLabel(), left, top + row * 4, buttonWidth, b -> {
@@ -50,27 +61,53 @@ public final class CadConfigScreen extends Screen {
             CadConfig.selectedHudElement = (CadConfig.selectedHudElement + 1) % 3;
             b.setMessage(Component.literal("Перемещать: " + selectedName()));
             rebuildPositionSliders();
+            CadConfig.save();
         });
 
         addPositionSliders(left, top + row * 6, width - left * 2);
-        addRenderableWidget(Button.builder(Component.literal("Назад"), b -> onClose())
+
+        addControl(Button.builder(Component.literal("Назад"), b -> onClose())
                 .bounds((width - 120) / 2, height - 25, 120, 20).build());
+        updateScrollBounds();
+    }
+
+    private <T extends AbstractWidget> T addControl(T widget) {
+        addRenderableWidget(widget);
+        controls.add(new Control(widget, widget.getY()));
+        return widget;
+    }
+
+    private void updateScrollBounds() {
+        int contentBottom = 30 + 22 * 6 + 20 + 62;
+        int viewportBottom = Math.max(65, height - 34);
+        maxScroll = Math.max(0, contentBottom - viewportBottom);
+        scrollOffset = Math.max(0, Math.min(scrollOffset, maxScroll));
+        for (Control control : controls) {
+            AbstractWidget widget = control.widget();
+            if (widget.getMessage().getString().equals("Назад")) continue;
+            int y = control.baseY() - scrollOffset;
+            widget.setY(y);
+            widget.visible = y >= 28 && y + widget.getHeight() <= viewportBottom;
+        }
     }
 
     private void addPositionSliders(int x, int y, int w) {
         int[] pos = getSelectedPosition();
         int maxX = Math.max(1, width - 100);
         int maxY = Math.max(1, height - 30);
-        addRenderableWidget(new ValueSlider(x, y, (w - 8) / 2, 20, "X", pos[0] / (double) maxX, maxX, " px", value -> {
+        addControl(new ValueSlider(x, y, (w - 8) / 2, 20, "X", pos[0] / (double) maxX, maxX, " px", value -> {
             setSelectedPosition((int) Math.round(value * maxX), getSelectedPosition()[1]);
+            CadConfig.save();
         }));
-        addRenderableWidget(new ValueSlider(x + (w - 8) / 2 + 8, y, (w - 8) / 2, 20, "Y", pos[1] / (double) maxY, maxY, " px", value -> {
+        addControl(new ValueSlider(x + (w - 8) / 2 + 8, y, (w - 8) / 2, 20, "Y", pos[1] / (double) maxY, maxY, " px", value -> {
             setSelectedPosition(getSelectedPosition()[0], (int) Math.round(value * maxY));
+            CadConfig.save();
         }));
     }
 
     private void rebuildPositionSliders() {
         clearWidgets();
+        controls.clear();
         init();
     }
 
@@ -117,7 +154,7 @@ public final class CadConfigScreen extends Screen {
 
     private void addToggle(String name, boolean initial, int x, int y, int w,
                            java.util.function.Consumer<Boolean> setter) {
-        addRenderableWidget(Button.builder(toggleLabel(name, initial), b -> {
+        addControl(Button.builder(toggleLabel(name, initial), b -> {
             boolean next = !toggleValue(name);
             setter.accept(next);
             b.setMessage(toggleLabel(name, next));
@@ -140,7 +177,7 @@ public final class CadConfigScreen extends Screen {
     }
 
     private void addButton(Component label, int x, int y, int w, java.util.function.Consumer<Button> action) {
-        addRenderableWidget(Button.builder(label, action::accept).bounds(x, y, w, 20).build());
+        addControl(Button.builder(label, action::accept).bounds(x, y, w, 20).build());
     }
 
     private static int nextScale(int value) { return value >= 175 ? 75 : value + 25; }
@@ -148,26 +185,46 @@ public final class CadConfigScreen extends Screen {
     private static Component opacityLabel() { return Component.literal("Прозрачность фона: " + CadConfig.backgroundOpacity + "%"); }
 
     @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (maxScroll > 0 && mouseY >= 28 && mouseY < height - 32) {
+            int next = Math.max(0, Math.min(maxScroll, scrollOffset - (int) Math.signum(verticalAmount) * 24));
+            if (next != scrollOffset) {
+                scrollOffset = next;
+                updateScrollBounds();
+                return true;
+            }
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+    }
+
+    @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         extractBackground(graphics);
         graphics.centeredText(font, title, width / 2, 8, 0xFFFFFFFF);
+        graphics.text(font, "Прокрутка: колесо мыши / свайп", 12, 20, 0xFFB8B8B8);
 
-        int previewY = Math.min(height - 52, 222);
-        graphics.fill(12, previewY, width - 12, previewY + 32, 0x66000000);
-        String preview = switch (CadConfig.selectedHudElement) {
-            case 1 -> "SPRINT / SWIM";
-            case 2 -> "XYZ: 120.5 / 64.0 / -32.5";
-            default -> "FPS: 60";
-        };
-        graphics.text(font, "Предпросмотр: " + preview, 20, previewY + 11, 0xFFFFFFFF);
+        int previewY = 30 + 22 * 6 + 20 - scrollOffset;
+        int viewportBottom = Math.max(65, height - 34);
+        if (previewY >= 28 && previewY + 32 <= viewportBottom) {
+            graphics.fill(12, previewY, width - 12, previewY + 32, 0x66000000);
+            String preview = switch (CadConfig.selectedHudElement) {
+                case 1 -> CadConfig.showMovement ? "SPRINT / SWIM  (появится при беге или плавании)" : "Бег / плавание: ВЫКЛ";
+                case 2 -> CadConfig.showCoordinates ? "XYZ: 120.5 / 64.0 / -32.5" : "Координаты: ВЫКЛ";
+                default -> CadConfig.showFps ? "FPS: 60" : "FPS: ВЫКЛ";
+            };
+            graphics.text(font, "Предпросмотр: " + preview, 20, previewY + 11, 0xFFFFFFFF);
+        }
 
         java.util.List<String> detected = new java.util.ArrayList<>();
         for (String id : java.util.List.of("sodium", "lithium", "ferritecore", "immediatelyfast")) {
             if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(id)) detected.add(id);
         }
         String mods = detected.isEmpty() ? "не обнаружены" : String.join(", ", detected);
-        graphics.text(font, "Установлены: " + mods, 12, previewY + 37, 0xFFB8B8B8);
-        graphics.text(font, "Пока это только обнаружение модов.", 12, previewY + 49, 0xFFB8B8B8);
+        int infoY = previewY + 37;
+        if (infoY >= 28 && infoY + 12 <= viewportBottom) {
+            graphics.text(font, "Установлены: " + mods, 12, infoY, 0xFFB8B8B8);
+            graphics.text(font, "Пока это только обнаружение модов.", 12, infoY + 12, 0xFFB8B8B8);
+        }
         super.extractRenderState(graphics);
     }
 
