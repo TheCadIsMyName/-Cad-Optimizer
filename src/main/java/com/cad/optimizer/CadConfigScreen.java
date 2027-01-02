@@ -43,32 +43,33 @@ public final class CadConfigScreen extends Screen {
         addToggle("Яркость", CadConfig.brighterWorld, right, top + row * 2, buttonWidth, v -> CadConfig.brighterWorld = v);
 
         addToggle("Speed Display", CadConfig.showSpeed, left, top + row * 3, width - left * 2, v -> CadConfig.showSpeed = v);
+        addToggle("Ping Display", CadConfig.showPing, left, top + row * 4, width - left * 2, v -> CadConfig.showPing = v);
 
-        addControl(new ValueSlider(left, top + row * 4, width - left * 2, 20,
+        addControl(new ValueSlider(left, top + row * 5, width - left * 2, 20,
                 "Яркость", CadConfig.brightnessPercent / 100.0, 100, "%", value -> {
             CadConfig.brightnessPercent = (int) Math.round(value * 100);
             CadConfig.save();
         }));
 
-        addButton(opacityLabel(), left, top + row * 5, buttonWidth, b -> {
+        addButton(opacityLabel(), left, top + row * 6, buttonWidth, b -> {
             CadConfig.backgroundOpacity = CadConfig.backgroundOpacity >= 75 ? 0 : CadConfig.backgroundOpacity + 25;
             b.setMessage(opacityLabel());
             CadConfig.save();
         });
-        addButton(scaleLabel(selectedName(), selectedScale()), right, top + row * 5, buttonWidth, b -> {
+        addButton(scaleLabel(selectedName(), selectedScale()), right, top + row * 6, buttonWidth, b -> {
             setSelectedScale(nextScale(selectedScale()));
             b.setMessage(scaleLabel(selectedName(), selectedScale()));
             CadConfig.save();
         });
 
-        addButton(Component.literal("Настроить элемент HUD: " + selectedName()), left, top + row * 6, width - left * 2, b -> {
-            CadConfig.selectedHudElement = (CadConfig.selectedHudElement + 1) % 4;
+        addButton(Component.literal("Настроить элемент HUD: " + selectedName()), left, top + row * 7, width - left * 2, b -> {
+            CadConfig.selectedHudElement = (CadConfig.selectedHudElement + 1) % 5;
             b.setMessage(Component.literal("Настроить элемент HUD: " + selectedName()));
             rebuildPositionSliders();
             CadConfig.save();
         });
 
-        addPositionSliders(left, top + row * 7, width - left * 2);
+        addPositionSliders(left, top + row * 8, width - left * 2);
 
         addControl(Button.builder(Component.literal("Назад"), b -> onClose())
                 .bounds((width - 120) / 2, height - 25, 120, 20).build());
@@ -82,7 +83,7 @@ public final class CadConfigScreen extends Screen {
     }
 
     private void updateScrollBounds() {
-        int previewBaseY = 30 + 22 * 8 + 8;
+        int previewBaseY = 30 + 22 * 9 + 8;
         int contentBottom = previewBaseY + 32 + 4 + 24;
         int viewportTop = 29;
         int viewportBottom = Math.max(viewportTop + 24, height - 32);
@@ -123,6 +124,7 @@ public final class CadConfigScreen extends Screen {
             case 1 -> new int[]{CadConfig.movementX, CadConfig.movementY};
             case 2 -> new int[]{CadConfig.coordinatesX, CadConfig.coordinatesY};
             case 3 -> new int[]{CadConfig.speedX, CadConfig.speedY};
+            case 4 -> new int[]{CadConfig.pingX, CadConfig.pingY};
             default -> new int[]{CadConfig.fpsX, CadConfig.fpsY};
         };
     }
@@ -132,6 +134,7 @@ public final class CadConfigScreen extends Screen {
             case 1 -> { CadConfig.movementX = x; CadConfig.movementY = y; }
             case 2 -> { CadConfig.coordinatesX = x; CadConfig.coordinatesY = y; }
             case 3 -> { CadConfig.speedX = x; CadConfig.speedY = y; }
+            case 4 -> { CadConfig.pingX = x; CadConfig.pingY = y; }
             default -> { CadConfig.fpsX = x; CadConfig.fpsY = y; }
         }
     }
@@ -141,6 +144,7 @@ public final class CadConfigScreen extends Screen {
             case 1 -> CadConfig.movementScale;
             case 2 -> CadConfig.coordinatesScale;
             case 3 -> CadConfig.speedScale;
+            case 4 -> CadConfig.pingScale;
             default -> CadConfig.fpsScale;
         };
     }
@@ -151,6 +155,7 @@ public final class CadConfigScreen extends Screen {
             case 1 -> CadConfig.movementScale = scale;
             case 2 -> CadConfig.coordinatesScale = scale;
             case 3 -> CadConfig.speedScale = scale;
+            case 4 -> CadConfig.pingScale = scale;
             default -> CadConfig.fpsScale = scale;
         }
     }
@@ -160,6 +165,7 @@ public final class CadConfigScreen extends Screen {
             case 1 -> "Бег / плавание";
             case 2 -> "Координаты";
             case 3 -> "Speed Display";
+            case 4 -> "Ping Display";
             default -> "FPS";
         };
     }
@@ -181,6 +187,7 @@ public final class CadConfigScreen extends Screen {
             case "PvP режим" -> CadConfig.pvpMode;
             case "Яркость" -> CadConfig.brighterWorld;
             case "Speed Display" -> CadConfig.showSpeed;
+            case "Ping Display" -> CadConfig.showPing;
             default -> CadConfig.showCoordinates;
         };
     }
@@ -219,7 +226,7 @@ public final class CadConfigScreen extends Screen {
         graphics.centeredText(font, title, width / 2, 8, 0xFFEAF4FF);
         graphics.text(font, "Прокрутка: колесо мыши", 12, 20, 0xFF9FB6CC);
 
-        int previewY = 30 + 22 * 8 + 8 - scrollOffset;
+        int previewY = 30 + 22 * 9 + 8 - scrollOffset;
         int viewportBottom = Math.max(53, height - 32);
         if (previewY >= 29 && previewY + 32 <= viewportBottom) {
             graphics.fill(12, previewY, width - 12, previewY + 32, 0xFF22364B);
@@ -228,6 +235,7 @@ public final class CadConfigScreen extends Screen {
                 case 1 -> CadConfig.showMovement ? "SPRINT / SWIM — показывается только при беге или плавании" : "Бег / плавание: ВЫКЛ (скрыто в игре)";
                 case 2 -> CadConfig.showCoordinates ? "XYZ: 120.5 / 64.0 / -32.5" : "Координаты: ВЫКЛ";
                 case 3 -> CadConfig.showSpeed ? "Speed: 4.2 blocks/s" : "Speed Display: ВЫКЛ";
+                case 4 -> CadConfig.showPing ? "Ping: 42 ms" : "Ping Display: ВЫКЛ";
                 default -> CadConfig.showFps ? "FPS: 60" : "FPS: ВЫКЛ";
             };
             graphics.text(font, "Предпросмотр: " + preview, 20, previewY + 11, 0xFFFFFFFF);
