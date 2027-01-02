@@ -47,7 +47,7 @@ public final class CadConfigScreen extends Screen {
         addControl(Button.builder(Component.literal("Управление Oxygen"), b -> minecraft.gui.setScreen(new CadManagementScreen(this)))
                 .bounds(left, top + row * 5, width - left * 2, 20).build());
 
-        addControl(new ValueSlider(left, top + row * 5, width - left * 2, 20,
+        addControl(new ValueSlider(left, top + row * 6, width - left * 2, 20,
                 "Яркость", CadConfig.brightnessPercent / 100.0, 100, "%", value -> {
             CadConfig.brightnessPercent = (int) Math.round(value * 100);
             CadConfig.save();
@@ -58,7 +58,7 @@ public final class CadConfigScreen extends Screen {
             b.setMessage(opacityLabel());
             CadConfig.save();
         });
-        addButton(scaleLabel(selectedName(), selectedScale()), right, top + row * 6, buttonWidth, b -> {
+        addButton(scaleLabel(selectedName(), selectedScale()), right, top + row * 7, buttonWidth, b -> {
             setSelectedScale(nextScale(selectedScale()));
             b.setMessage(scaleLabel(selectedName(), selectedScale()));
             CadConfig.save();
