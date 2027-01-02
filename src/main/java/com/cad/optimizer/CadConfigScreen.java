@@ -20,7 +20,7 @@ public final class CadConfigScreen extends Screen {
     private record Control(AbstractWidget widget, int baseY) {}
 
     public CadConfigScreen(Screen parent) {
-        super(Component.literal("Cad Optimizer"));
+        super(Component.literal("Oxygen"));
         this.parent = parent;
     }
 
@@ -175,7 +175,7 @@ public final class CadConfigScreen extends Screen {
     private boolean toggleValue(String name) {
         return switch (name) {
             case "FPS" -> CadConfig.showFps;
-            case "Бег / плавание" -> CadConfig.showMovement;
+            case "Бег / плавание (HUD)" -> CadConfig.showMovement;
             case "PvP режим" -> CadConfig.pvpMode;
             case "Яркость" -> CadConfig.brighterWorld;
             case "Speed Display" -> CadConfig.showSpeed;
@@ -211,8 +211,11 @@ public final class CadConfigScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         extractBackground(graphics);
-        graphics.centeredText(font, title, width / 2, 8, 0xFFFFFFFF);
-        graphics.text(font, "Прокрутка: колесо мыши / свайп", 12, 20, 0xFFB8B8B8);
+        graphics.fill(0, 0, width, height, 0xFF101722);
+        graphics.fill(8, 27, width - 8, Math.max(62, height - 31), 0xFF172333);
+        graphics.fill(8, 27, width - 8, 29, 0xFF3A8DCC);
+        graphics.centeredText(font, title, width / 2, 8, 0xFFEAF4FF);
+        graphics.text(font, "Прокрутка: колесо мыши / свайп", 12, 20, 0xFF9FB6CC);
 
         int previewY = 30 + 22 * 6 + 20 - scrollOffset;
         int viewportBottom = Math.max(65, height - 34);
@@ -235,8 +238,8 @@ public final class CadConfigScreen extends Screen {
         String mods = detected.isEmpty() ? "не обнаружены" : String.join(", ", detected);
         int infoY = previewY + 37;
         if (infoY >= 28 && infoY + 12 <= viewportBottom) {
-            graphics.text(font, "Установлены: " + mods, 12, infoY, 0xFFB8B8B8);
-            graphics.text(font, "Пока это только обнаружение модов.", 12, infoY + 12, 0xFFB8B8B8);
+            graphics.text(font, "Установлены: " + mods, 12, infoY, 0xFF9FB6CC);
+            graphics.text(font, "Пока это только обнаружение модов.", 12, infoY + 12, 0xFF9FB6CC);
         }
         super.extractRenderState(graphics);
     }
