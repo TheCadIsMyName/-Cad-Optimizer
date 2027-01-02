@@ -44,6 +44,8 @@ public final class CadConfigScreen extends Screen {
 
         addToggle("Speed Display", CadConfig.showSpeed, left, top + row * 3, width - left * 2, v -> CadConfig.showSpeed = v);
         addToggle("Ping Display", CadConfig.showPing, left, top + row * 4, width - left * 2, v -> CadConfig.showPing = v);
+        addControl(Button.builder(Component.literal("Управление Oxygen"), b -> minecraft.gui.setScreen(new CadManagementScreen(this)))
+                .bounds(left, top + row * 5, width - left * 2, 20).build());
 
         addControl(new ValueSlider(left, top + row * 5, width - left * 2, 20,
                 "Яркость", CadConfig.brightnessPercent / 100.0, 100, "%", value -> {
@@ -51,7 +53,7 @@ public final class CadConfigScreen extends Screen {
             CadConfig.save();
         }));
 
-        addButton(opacityLabel(), left, top + row * 6, buttonWidth, b -> {
+        addButton(opacityLabel(), left, top + row * 7, buttonWidth, b -> {
             CadConfig.backgroundOpacity = CadConfig.backgroundOpacity >= 75 ? 0 : CadConfig.backgroundOpacity + 25;
             b.setMessage(opacityLabel());
             CadConfig.save();
@@ -62,14 +64,14 @@ public final class CadConfigScreen extends Screen {
             CadConfig.save();
         });
 
-        addButton(Component.literal("Настроить элемент HUD: " + selectedName()), left, top + row * 7, width - left * 2, b -> {
+        addButton(Component.literal("Настроить элемент HUD: " + selectedName()), left, top + row * 8, width - left * 2, b -> {
             CadConfig.selectedHudElement = (CadConfig.selectedHudElement + 1) % 5;
             b.setMessage(Component.literal("Настроить элемент HUD: " + selectedName()));
             rebuildPositionSliders();
             CadConfig.save();
         });
 
-        addPositionSliders(left, top + row * 8, width - left * 2);
+        addPositionSliders(left, top + row * 9, width - left * 2);
 
         addControl(Button.builder(Component.literal("Назад"), b -> onClose())
                 .bounds((width - 120) / 2, height - 25, 120, 20).build());
@@ -83,7 +85,7 @@ public final class CadConfigScreen extends Screen {
     }
 
     private void updateScrollBounds() {
-        int previewBaseY = 30 + 22 * 9 + 8;
+        int previewBaseY = 30 + 22 * 10 + 8;
         int contentBottom = previewBaseY + 32 + 4 + 24;
         int viewportTop = 29;
         int viewportBottom = Math.max(viewportTop + 24, height - 32);
@@ -226,7 +228,7 @@ public final class CadConfigScreen extends Screen {
         graphics.centeredText(font, title, width / 2, 8, 0xFFEAF4FF);
         graphics.text(font, "Прокрутка: колесо мыши", 12, 20, 0xFF9FB6CC);
 
-        int previewY = 30 + 22 * 9 + 8 - scrollOffset;
+        int previewY = 30 + 22 * 10 + 8 - scrollOffset;
         int viewportBottom = Math.max(53, height - 32);
         if (previewY >= 29 && previewY + 32 <= viewportBottom) {
             graphics.fill(12, previewY, width - 12, previewY + 32, 0xFF22364B);
