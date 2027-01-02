@@ -23,8 +23,8 @@ public final class OxygenAccess {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openSettings.consumeClick()) {
-                if (client.screen == null || client.screen instanceof CadConfigScreen) {
-                    client.setScreen(new CadConfigScreen(client.screen));
+                if (client.screen == null) {
+                    client.setScreen(new CadConfigScreen(null));
                 }
             }
         });
