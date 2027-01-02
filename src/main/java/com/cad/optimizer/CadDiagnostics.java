@@ -51,6 +51,12 @@ public final class CadDiagnostics {
                                 .executes(context -> {
                                     CadAdaptiveSetup.report(context.getSource().getClient(), context.getSource()::sendFeedback);
                                     return 1;
+                                }))
+                        .then(ClientCommands.literal("settings")
+                                .executes(context -> {
+                                    var client = context.getSource().getClient();
+                                    client.gui.setScreen(new CadConfigScreen(client.screen));
+                                    return 1;
                                 }))));
     }
 
