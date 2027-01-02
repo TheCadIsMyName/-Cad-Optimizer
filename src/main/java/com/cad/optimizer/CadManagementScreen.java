@@ -3,7 +3,6 @@ package com.cad.optimizer;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -12,7 +11,6 @@ import net.minecraft.network.chat.Component;
 
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
-import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CompletableFuture;
@@ -47,9 +45,10 @@ public final class CadManagementScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.literal("Проверить обновления"), b -> checkUpdates())
                 .bounds(x, y + 28, w, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Открыть страницу загрузок"), b ->
-                Util.getPlatform().openUri(URI.create(releaseUrl)))
-                .bounds(x, y + 56, w, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Скопировать ссылку на загрузки"), b -> {
+            Minecraft.getInstance().keyboardHandler.setClipboard(releaseUrl);
+            status = "Ссылка на загрузки скопирована в буфер обмена.";
+        }).bounds(x, y + 56, w, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Назад"), b -> onClose())
                 .bounds(x, height - 28, 100, 20).build());
     }
