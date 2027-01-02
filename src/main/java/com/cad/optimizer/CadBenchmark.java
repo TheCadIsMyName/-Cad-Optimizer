@@ -38,19 +38,19 @@ public final class CadBenchmark {
     public static boolean isRunning() { return running; }
 
     public static void recordFrameInterval(long nanos) {
-        if (running && nanos > 0L && frameIntervalCount < MAX_SAMPLES) {
+        if (running && CadConfig.enabled && nanos > 0L && frameIntervalCount < MAX_SAMPLES) {
             frameIntervalSamples[frameIntervalCount++] = nanos;
         }
     }
 
     public static void recordRenderCpuSample(long nanos) {
-        if (running && nanos > 0L && renderCpuCount < MAX_SAMPLES) {
+        if (running && CadConfig.enabled && nanos > 0L && renderCpuCount < MAX_SAMPLES) {
             renderCpuSamples[renderCpuCount++] = nanos;
         }
     }
 
     public static void recordWorldPassSample(long nanos) {
-        if (running && nanos > 0L && worldPassCount < MAX_SAMPLES) {
+        if (running && CadConfig.enabled && nanos > 0L && worldPassCount < MAX_SAMPLES) {
             worldPassSamples[worldPassCount++] = nanos;
         }
     }
