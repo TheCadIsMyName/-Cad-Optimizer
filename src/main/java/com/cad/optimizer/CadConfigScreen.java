@@ -87,7 +87,7 @@ public final class CadConfigScreen extends Screen {
             if (widget.getMessage().getString().equals("Назад")) continue;
             int y = control.baseY() - scrollOffset;
             widget.setY(y);
-            widget.visible = y >= 28 && y + widget.getHeight() <= viewportBottom;
+            // Widgets outside the screen are naturally clipped by the screen bounds.
         }
     }
 
