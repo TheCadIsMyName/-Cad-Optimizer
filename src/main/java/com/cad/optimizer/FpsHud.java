@@ -34,6 +34,19 @@ public final class FpsHud {
                 graphics.text(mc.font, Component.literal(movement), 3, 4, 0xFFFFFFFF);
                 graphics.pose().popMatrix();
             }
+            if (CadConfig.showSpeed) {
+                // Entity velocity is measured in blocks per tick; convert to blocks per second.
+                var velocity = player.getDeltaMovement();
+                double blocksPerSecond = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z) * 20.0;
+                String speed = String.format(java.util.Locale.ROOT, "Speed: %.1f blocks/s", blocksPerSecond);
+                graphics.pose().pushMatrix();
+                graphics.pose().translate(CadConfig.speedX, CadConfig.speedY);
+                graphics.pose().scale(CadConfig.speedScale / 100.0f, CadConfig.speedScale / 100.0f);
+                int speedWidth = mc.font.width(speed);
+                graphics.fill(0, 0, speedWidth + 6, 16, CadConfig.backgroundColor());
+                graphics.text(mc.font, Component.literal(speed), 3, 4, 0xFFFFFFFF);
+                graphics.pose().popMatrix();
+            }
             if (CadConfig.showCoordinates) {
                 String coords = String.format(java.util.Locale.ROOT, "XYZ: %.1f / %.1f / %.1f", player.getX(), player.getY(), player.getZ());
                 graphics.pose().pushMatrix();
