@@ -17,8 +17,10 @@ public final class FpsHud {
                 graphics.pose().pushMatrix();
                 graphics.pose().translate(CadConfig.fpsX, CadConfig.fpsY);
                 graphics.pose().scale(CadConfig.fpsScale / 100.0f, CadConfig.fpsScale / 100.0f);
-                graphics.fill(0, 0, 78, 20, CadConfig.backgroundColor());
-                graphics.text(mc.font, "FPS: " + mc.getFps(), 5, 6, 0xFFFFFFFF);
+                String fpsText = "FPS: " + mc.getFps();
+                int fpsBackgroundWidth = mc.font.width(fpsText) + 10;
+                graphics.fill(0, 0, fpsBackgroundWidth, 20, CadConfig.backgroundColor());
+                graphics.text(mc.font, fpsText, 5, 6, 0xFFFFFFFF);
                 graphics.pose().popMatrix();
             }
             var player = mc.player;
