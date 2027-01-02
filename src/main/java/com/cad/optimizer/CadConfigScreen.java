@@ -34,11 +34,12 @@ public final class CadConfigScreen extends Screen {
         int top = 30;
         int row = 22;
 
-        addToggle("FPS", CadConfig.showFps, left, top, buttonWidth, v -> CadConfig.showFps = v);
-        addToggle("Бег / плавание", CadConfig.showMovement, right, top, buttonWidth, v -> CadConfig.showMovement = v);
-        addToggle("Координаты", CadConfig.showCoordinates, left, top + row, buttonWidth, v -> CadConfig.showCoordinates = v);
-        addToggle("PvP режим", CadConfig.pvpMode, right, top + row, buttonWidth, v -> CadConfig.pvpMode = v);
-        addToggle("Яркость", CadConfig.brighterWorld, left, top + row * 2, buttonWidth, v -> CadConfig.brighterWorld = v);
+        // Keep movement control prominent and full-width so it is easy to find on mobile.
+        addToggle("Бег / плавание (HUD)", CadConfig.showMovement, left, top, width - left * 2, v -> CadConfig.showMovement = v);
+        addToggle("FPS", CadConfig.showFps, left, top + row, buttonWidth, v -> CadConfig.showFps = v);
+        addToggle("Координаты", CadConfig.showCoordinates, right, top + row, buttonWidth, v -> CadConfig.showCoordinates = v);
+        addToggle("PvP режим", CadConfig.pvpMode, left, top + row * 2, buttonWidth, v -> CadConfig.pvpMode = v);
+        addToggle("Яркость", CadConfig.brighterWorld, right, top + row * 2, buttonWidth, v -> CadConfig.brighterWorld = v);
 
         addControl(new ValueSlider(left, top + row * 3, width - left * 2, 20,
                 "Яркость", CadConfig.brightnessPercent / 100.0, 100, "%", value -> {
@@ -57,9 +58,9 @@ public final class CadConfigScreen extends Screen {
             CadConfig.save();
         });
 
-        addButton(Component.literal("Перемещать: " + selectedName()), left, top + row * 5, width - left * 2, b -> {
+        addButton(Component.literal("Настроить элемент HUD: " + selectedName()), left, top + row * 5, width - left * 2, b -> {
             CadConfig.selectedHudElement = (CadConfig.selectedHudElement + 1) % 3;
-            b.setMessage(Component.literal("Перемещать: " + selectedName()));
+            b.setMessage(Component.literal("Настроить элемент HUD: " + selectedName()));
             rebuildPositionSliders();
             CadConfig.save();
         });
@@ -79,6 +80,7 @@ public final class CadConfigScreen extends Screen {
 
     private void updateScrollBounds() {
         int contentBottom = 30 + 22 * 6 + 20 + 62;
+        // Reserve the footer and preview area; derive the scroll range from the real viewport.
         int viewportBottom = Math.max(65, height - 34);
         maxScroll = Math.max(0, contentBottom - viewportBottom);
         scrollOffset = Math.max(0, Math.min(scrollOffset, maxScroll));
@@ -187,7 +189,7 @@ public final class CadConfigScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         if (maxScroll > 0 && mouseY >= 28 && mouseY < height - 32) {
-            int next = Math.max(0, Math.min(maxScroll, scrollOffset - (int) Math.signum(verticalAmount) * 24));
+            int next = Math.max(0, Math.min(maxScroll, scrollOffset - (int) Math.round(verticalAmount * 24.0)));
             if (next != scrollOffset) {
                 scrollOffset = next;
                 updateScrollBounds();
@@ -208,7 +210,7 @@ public final class CadConfigScreen extends Screen {
         if (previewY >= 28 && previewY + 32 <= viewportBottom) {
             graphics.fill(12, previewY, width - 12, previewY + 32, 0x66000000);
             String preview = switch (CadConfig.selectedHudElement) {
-                case 1 -> CadConfig.showMovement ? "SPRINT / SWIM  (появится при беге или плавании)" : "Бег / плавание: ВЫКЛ";
+                case 1 -> CadConfig.showMovement ? "SPRINT / SWIM — показывается только при беге или плавании" : "Бег / плавание: ВЫКЛ (скрыто в игре)";
                 case 2 -> CadConfig.showCoordinates ? "XYZ: 120.5 / 64.0 / -32.5" : "Координаты: ВЫКЛ";
                 default -> CadConfig.showFps ? "FPS: 60" : "FPS: ВЫКЛ";
             };
