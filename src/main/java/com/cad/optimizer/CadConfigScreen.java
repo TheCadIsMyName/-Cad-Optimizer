@@ -41,31 +41,33 @@ public final class CadConfigScreen extends Screen {
         addControl(Button.builder(Component.literal("PvP Mode — настройки"), b -> minecraft.setScreen(new CadPvpScreen(this)))\n                .bounds(left, top + row * 2, buttonWidth, 20).build());
         addToggle("Яркость", CadConfig.brighterWorld, right, top + row * 2, buttonWidth, v -> CadConfig.brighterWorld = v);
 
-        addControl(new ValueSlider(left, top + row * 3, width - left * 2, 20,
+        addToggle("Speed Display", CadConfig.showSpeed, left, top + row * 3, width - left * 2, v -> CadConfig.showSpeed = v);
+
+        addControl(new ValueSlider(left, top + row * 4, width - left * 2, 20,
                 "Яркость", CadConfig.brightnessPercent / 100.0, 100, "%", value -> {
             CadConfig.brightnessPercent = (int) Math.round(value * 100);
             CadConfig.save();
         }));
 
-        addButton(opacityLabel(), left, top + row * 4, buttonWidth, b -> {
+        addButton(opacityLabel(), left, top + row * 5, buttonWidth, b -> {
             CadConfig.backgroundOpacity = CadConfig.backgroundOpacity >= 75 ? 0 : CadConfig.backgroundOpacity + 25;
             b.setMessage(opacityLabel());
             CadConfig.save();
         });
-        addButton(scaleLabel(selectedName(), selectedScale()), right, top + row * 4, buttonWidth, b -> {
+        addButton(scaleLabel(selectedName(), selectedScale()), right, top + row * 5, buttonWidth, b -> {
             setSelectedScale(nextScale(selectedScale()));
             b.setMessage(scaleLabel(selectedName(), selectedScale()));
             CadConfig.save();
         });
 
-        addButton(Component.literal("Настроить элемент HUD: " + selectedName()), left, top + row * 5, width - left * 2, b -> {
+        addButton(Component.literal("Настроить элемент HUD: " + selectedName()), left, top + row * 6, width - left * 2, b -> {
             CadConfig.selectedHudElement = (CadConfig.selectedHudElement + 1) % 3;
             b.setMessage(Component.literal("Настроить элемент HUD: " + selectedName()));
             rebuildPositionSliders();
             CadConfig.save();
         });
 
-        addPositionSliders(left, top + row * 6, width - left * 2);
+        addPositionSliders(left, top + row * 7, width - left * 2);
 
         addControl(Button.builder(Component.literal("Назад"), b -> onClose())
                 .bounds((width - 120) / 2, height - 25, 120, 20).build());
@@ -79,7 +81,7 @@ public final class CadConfigScreen extends Screen {
     }
 
     private void updateScrollBounds() {
-        int contentBottom = 30 + 22 * 6 + 20 + 62;
+        int contentBottom = 30 + 22 * 7 + 20 + 62;
         // Reserve the footer and preview area; derive the scroll range from the real viewport.
         int viewportBottom = Math.max(65, height - 34);
         maxScroll = Math.max(0, contentBottom - viewportBottom);
@@ -117,6 +119,7 @@ public final class CadConfigScreen extends Screen {
         return switch (CadConfig.selectedHudElement) {
             case 1 -> new int[]{CadConfig.movementX, CadConfig.movementY};
             case 2 -> new int[]{CadConfig.coordinatesX, CadConfig.coordinatesY};
+            case 3 -> new int[]{CadConfig.speedX, CadConfig.speedY};
             default -> new int[]{CadConfig.fpsX, CadConfig.fpsY};
         };
     }
@@ -125,6 +128,7 @@ public final class CadConfigScreen extends Screen {
         switch (CadConfig.selectedHudElement) {
             case 1 -> { CadConfig.movementX = x; CadConfig.movementY = y; }
             case 2 -> { CadConfig.coordinatesX = x; CadConfig.coordinatesY = y; }
+            case 3 -> { CadConfig.speedX = x; CadConfig.speedY = y; }
             default -> { CadConfig.fpsX = x; CadConfig.fpsY = y; }
         }
     }
@@ -133,6 +137,7 @@ public final class CadConfigScreen extends Screen {
         return switch (CadConfig.selectedHudElement) {
             case 1 -> CadConfig.movementScale;
             case 2 -> CadConfig.coordinatesScale;
+            case 3 -> CadConfig.speedScale;
             default -> CadConfig.fpsScale;
         };
     }
@@ -142,6 +147,7 @@ public final class CadConfigScreen extends Screen {
         switch (CadConfig.selectedHudElement) {
             case 1 -> CadConfig.movementScale = scale;
             case 2 -> CadConfig.coordinatesScale = scale;
+            case 3 -> CadConfig.speedScale = scale;
             default -> CadConfig.fpsScale = scale;
         }
     }
@@ -150,6 +156,7 @@ public final class CadConfigScreen extends Screen {
         return switch (CadConfig.selectedHudElement) {
             case 1 -> "Бег / плавание";
             case 2 -> "Координаты";
+            case 3 -> "Speed Display";
             default -> "FPS";
         };
     }
@@ -170,6 +177,7 @@ public final class CadConfigScreen extends Screen {
             case "Бег / плавание" -> CadConfig.showMovement;
             case "PvP режим" -> CadConfig.pvpMode;
             case "Яркость" -> CadConfig.brighterWorld;
+            case "Speed Display" -> CadConfig.showSpeed;
             default -> CadConfig.showCoordinates;
         };
     }
@@ -212,6 +220,7 @@ public final class CadConfigScreen extends Screen {
             String preview = switch (CadConfig.selectedHudElement) {
                 case 1 -> CadConfig.showMovement ? "SPRINT / SWIM — показывается только при беге или плавании" : "Бег / плавание: ВЫКЛ (скрыто в игре)";
                 case 2 -> CadConfig.showCoordinates ? "XYZ: 120.5 / 64.0 / -32.5" : "Координаты: ВЫКЛ";
+                case 3 -> CadConfig.showSpeed ? "Speed: 4.2 blocks/s" : "Speed Display: ВЫКЛ";
                 default -> CadConfig.showFps ? "FPS: 60" : "FPS: ВЫКЛ";
             };
             graphics.text(font, "Предпросмотр: " + preview, 20, previewY + 11, 0xFFFFFFFF);
